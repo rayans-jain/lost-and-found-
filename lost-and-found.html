@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campus Lost &amp; Found Matcher</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--black:#050507;--ink:#0b0f1e;--navy:#10205c;--navy2:#1b3a9e;--sky:#6f9bff;--text:#f2f5ff;--mute:#98a3c7;--line:#1f2a55;--lost:#ff6b6b;--found:#5ee6a8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--black);color:var(--text);font:400 16px/1.5 Archivo,system-ui,Arial,sans-serif}
+h1,h2,h3{font-family:"Archivo Black",Impact,Arial Black,sans-serif;font-weight:400;margin:0;line-height:1}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:2px solid var(--line)}
+.logo{font-family:"Archivo Black",Impact,sans-serif;font-size:20px}
+.logo span{color:var(--sky)}
+.btn{background:var(--navy2);border:0;border-radius:10px;padding:12px 20px;font-weight:800;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{background:#2a4fd1;transform:translateY(-2px)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;border:2px solid var(--line)}
+.btn.ghost:hover{border-color:var(--sky);background:var(--ink)}
+.hero{padding:64px 0 40px;background:radial-gradient(900px 300px at 85% 0,var(--navy) 0,transparent 70%)}
+.hero h1{font-size:clamp(44px,9vw,112px);letter-spacing:-.02em;max-width:900px}
+.hero h1 em{font-style:normal;color:var(--sky)}
+.hero p{max-width:560px;color:var(--mute);font-size:18px;margin:22px 0 28px}
+.hero .row{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:flex;gap:28px;margin-top:34px;font-weight:800}
+.stats b{font-family:"Archivo Black",Impact,sans-serif;font-size:32px;display:block;color:var(--sky)}
+.stats small{color:var(--mute);font-weight:400}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:20px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--black);z-index:5}
+.chip{border:2px solid var(--line);background:transparent;border-radius:99px;padding:8px 16px;font-weight:800;cursor:pointer;transition:.15s}
+.chip[aria-pressed=true]{background:var(--navy2);border-color:var(--navy2)}
+.chip:hover{border-color:var(--sky)}
+.bar input,.bar select,.f input,.f select,.f textarea{background:var(--ink);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.bar input{flex:1;min-width:160px;width:auto}
+.bar select{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;padding-bottom:70px}
+.card{background:var(--ink);border:2px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s;animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
+.card:hover{transform:translateY(-5px);border-color:var(--sky)}
+.card.done{opacity:.45}
+.ph{height:160px;background:linear-gradient(135deg,var(--navy),#000);display:grid;place-items:center;font-size:54px}
+.ph img{width:100%;height:100%;object-fit:cover}
+.cb{padding:14px}
+.cb h3{font-size:19px;margin:8px 0 6px}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;background:var(--navy);margin:0 4px 4px 0}
+.tag.lost{background:var(--lost);color:#2a0000}.tag.found{background:var(--found);color:#00281a}
+.tag.m{background:var(--sky);color:#00123a}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:50px 0}
+.ov{position:fixed;inset:0;background:rgba(0,0,8,.8);display:none;place-items:center;padding:16px;z-index:20;overflow:auto;backdrop-filter:blur(4px)}
+.ov.open{display:grid;animation:fade .2s}
+.modal{background:var(--ink);border:2px solid var(--navy2);border-radius:18px;padding:24px;width:min(560px,100%);max-height:92vh;overflow:auto;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.modal h2{font-size:30px;margin-bottom:16px}
+.f label{display:block;font-weight:800;margin:12px 0 4px}
+.f .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:flex;gap:8px}.seg button{flex:1}
+.drop{border:2px dashed var(--navy2);border-radius:12px;padding:18px;text-align:center;cursor:pointer;color:var(--mute);transition:.15s}
+.drop:hover{background:var(--navy)}
+.drop img{max-height:150px;border-radius:8px}
+.acts{display:flex;gap:10px;margin-top:20px;justify-content:flex-end;flex-wrap:wrap}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pair .card{animation:none;cursor:default}.pair .card:hover{transform:none}
+.score{font-family:"Archivo Black",Impact,sans-serif;font-size:56px;color:var(--found);text-align:center}
+.mrow{display:flex;gap:12px;align-items:center;background:var(--black);border:2px solid var(--line);border-radius:10px;padding:8px;margin-top:8px}
+.mrow .th{width:52px;height:52px;border-radius:8px;background:var(--navy);overflow:hidden;display:grid;place-items:center;font-size:24px;flex:none}
+.mrow .th img{width:100%;height:100%;object-fit:cover}
+.mrow .pc{margin-left:auto;font-family:"Archivo Black",Impact,sans-serif;color:var(--found)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,120px);background:var(--navy2);padding:14px 22px;border-radius:12px;font-weight:800;z-index:40;transition:transform .35s cubic-bezier(.2,1.4,.4,1);max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:520px){.f .two,.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><div class="logo">Found<span>It</span> Campus</div><button class="btn" id="open1">Post an item</button></nav>
+  <header class="hero">
+    <h1>Lost it? <em>Find it.</em><br>Found it? Return it.</h1>
+    <p>Post a photo and a few details. We compare text, tags, time and image colors to pair lost and found items on campus automatically.</p>
+    <div class="row"><button class="btn" id="open2">I lost something</button><button class="btn ghost" id="open3">I found something</button></div>
+    <div class="stats"><div><b id="sL">0</b><small>lost</small></div><div><b id="sF">0</b><small>found</small></div><div><b id="sM">0</b><small>returned</small></div></div>
+  </header>
+  <div class="bar">
+    <button class="chip" data-t="all" aria-pressed="true">All</button>
+    <button class="chip" data-t="lost" aria-pressed="false">Lost</button>
+    <button class="chip" data-t="found" aria-pressed="false">Found</button>
+    <input id="q" type="search" placeholder="Search items, places, colors" aria-label="Search">
+    <select id="fc" aria-label="Category"></select>
+  </div>
+  <main class="grid" id="grid"></main>
+</div>
+
+<div class="ov" id="postOv"><form class="modal f" id="form" onsubmit="return false">
+  <h2>Post an item</h2>
+  <div class="seg"><button type="button" class="chip" data-k="lost" aria-pressed="true">I lost it</button><button type="button" class="chip" data-k="found" aria-pressed="false">I found it</button></div>
+  <label for="title">Item name</label><input id="title" maxlength="60" placeholder="Black Casio calculator" required>
+  <label for="desc">Description</label><textarea id="desc" rows="3" placeholder="Color, brand, marks, stickers"></textarea>
+  <div class="two"><div><label for="cat">Category</label><select id="cat"></select></div><div><label for="loc">Location</label><select id="loc"></select></div></div>
+  <label for="when">Date and time</label><input id="when" type="datetime-local" required>
+  <label>Photo</label>
+  <div class="drop" id="drop" tabindex="0" role="button">Click to upload a photo</div>
+  <input type="file" id="file" accept="image/*" hidden>
+  <div class="acts"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn" id="submit">Post item</button></div>
+</form></div>
+
+<div class="ov" id="matchOv"><div class="modal" id="matchBox"></div></div>
+<div class="ov" id="viewOv"><div class="modal" id="viewBox"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+const CATS={Electronics:'🎧',Bags:'🎒',Keys:'🔑',Wallets:'👛',Books:'📚',Clothing:'🧥',Other:'📦'};
+const LOCS=['Library','Main Cafeteria','Science Block','Hostel A','Sports Ground','Auditorium','Bus Stop'];
+const STOP=new Set('a an the and or of in on at to my is it with was near has have lost found left this that from for'.split(' '));
+const now=Date.now(),H=36e5;
+let items=[
+ {id:1,kind:'lost',title:'Black wireless earbuds case',desc:'Black case with a small blue sticker, left near the study tables',cat:'Electronics',loc:'Library',t:now-30*H,img:null,done:false},
+ {id:2,kind:'found',title:'Earbuds charging case',desc:'Black earbud case with blue sticker found on a table',cat:'Electronics',loc:'Library',t:now-20*H,img:null,done:false},
+ {id:3,kind:'lost',title:'Hostel room key with red tag',desc:'Two keys on a ring with a red tag',cat:'Keys',loc:'Hostel A',t:now-50*H,img:null,done:false},
+ {id:4,kind:'found',title:'Navy backpack',desc:'Navy blue backpack with a physics notebook inside',cat:'Bags',loc:'Main Cafeteria',t:now-8*H,img:null,done:false},
+ {id:5,kind:'lost',title:'Brown leather wallet',desc:'Contains student ID card, brown leather',cat:'Wallets',loc:'Sports Ground',t:now-12*H,img:null,done:false}
+];
+let nid=10,filt='all',kind='lost',imgData=null,imgSig=null;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>new Date(t).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const opts=(a,all)=>(all?'<option value="">All categories</option>':'')+a.map(x=>`<option>${x}</option>`).join('');
+$('#fc').innerHTML=opts(Object.keys(CATS),true);$('#cat').innerHTML=opts(Object.keys(CATS));$('#loc').innerHTML=opts(LOCS);
+
+/* ---------- matching ---------- */
+const toks=s=>new Set(s.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w)).map(w=>w.replace(/s$/,'')));
+function textSim(a,b){const A=toks(a.title+' '+a.desc+' '+a.cat),B=toks(b.title+' '+b.desc+' '+b.cat);let n=0;A.forEach(w=>B.has(w)&&n++);return A.size&&B.size?Math.min(1,n/Math.sqrt(A.size*B.size)*1.4):0}
+function imgSim(a,b){let d=0;for(let i=0;i<a.length;i++)d+=Math.abs(a[i]-b[i]);const s=1-d/a.length/255;return Math.max(0,Math.min(1,(s-.75)/.22))}
+function score(a,b){
+  const parts=[[.4,textSim(a,b)],[.2,a.cat===b.cat?1:0],[.15,a.loc===b.loc?1:0],[.1,Math.max(0,1-Math.abs(a.t-b.t)/(72*H))]];
+  if(a.sig&&b.sig)parts.push([.15,imgSim(a.sig,b.sig)]);
+  const w=parts.reduce((s,p)=>s+p[0],0);return Math.round(parts.reduce((s,p)=>s+p[0]*p[1],0)/w*100);
+}
+const matchesFor=it=>items.filter(o=>o.kind!==it.kind&&!o.done&&!it.done).map(o=>({o,s:score(it,o)})).filter(m=>m.s>=45).sort((a,b)=>b.s-a.s);
+function signature(src){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,8,8);try{res(Array.from(x.getImageData(0,0,8,8).data).filter((_,i)=>i%4!==3))}catch(e){res(null)}};im.onerror=()=>res(null);im.src=src})}
+
+/* ---------- render ---------- */
+const thumb=i=>i.img?`<img src="${i.img}" alt="${esc(i.title)}">`:CATS[i.cat];
+function cardHTML(i,badge){return `<div class="ph">${thumb(i)}</div><div class="cb"><span class="tag ${i.kind}">${i.kind==='lost'?'Lost':'Found'}</span><span class="tag">${i.cat}</span>${badge||''}<h3>${esc(i.title)}</h3><div class="tag">📍 ${i.loc}</div><div class="tag">🕒 ${fmt(i.t)}</div></div>`}
+function render(){
+  const q=$('#q').value.toLowerCase(),c=$('#fc').value;
+  const list=items.filter(i=>(filt==='all'||i.kind===filt)&&(!c||i.cat===c)&&(i.title+i.desc+i.loc+i.cat).toLowerCase().includes(q)).sort((a,b)=>b.t-a.t);
+  $('#grid').innerHTML=list.length?'':'<div class="empty"><h3>Nothing here yet</h3><p>Post an item to start matching.</p></div>';
+  list.forEach(i=>{const m=matchesFor(i)[0];const el=document.createElement('div');el.className='card'+(i.done?' done':'');el.tabIndex=0;
+    el.innerHTML=cardHTML(i,i.done?'<span class="tag m">Returned</span>':m?`<span class="tag m">Possible match ${m.s}%</span>`:'');
+    el.onclick=()=>view(i.id);el.onkeydown=e=>e.key==='Enter'&&view(i.id);$('#grid').appendChild(el)});
+  $('#sL').textContent=items.filter(i=>i.kind==='lost'&&!i.done).length;$('#sF').textContent=items.filter(i=>i.kind==='found'&&!i.done).length;$('#sM').textContent=items.filter(i=>i.done).length/2|0;
+}
+function view(id){
+  const i=items.find(x=>x.id===id),ms=matchesFor(i);
+  $('#viewBox').innerHTML=`<h2>${esc(i.title)}</h2><div class="pair" style="grid-template-columns:1fr"><div class="card">${cardHTML(i)}</div></div><p>${esc(i.desc)||'No description.'}</p>
+  <h3 style="font-size:20px;margin-top:18px">Likely matches</h3>${ms.length?ms.map(m=>`<div class="mrow" data-id="${m.o.id}" style="cursor:pointer"><div class="th">${thumb(m.o)}</div><div><b>${esc(m.o.title)}</b><br><small>${m.o.loc} · ${fmt(m.o.t)}</small></div><div class="pc">${m.s}%</div></div>`).join(''):'<p style="color:var(--mute)">No matches yet. We will flag new ones as they are posted.</p>'}
+  <div class="acts"><button class="btn ghost" data-close>Close</button>${i.done?'':'<button class="btn" id="ret">Mark as returned</button>'}</div>`;
+  open('viewOv');
+  $$('#viewBox .mrow').forEach(r=>r.onclick=()=>showMatch(i,items.find(x=>x.id==r.dataset.id),ms.find(m=>m.o.id==r.dataset.id).s));
+  const r=$('#ret');if(r)r.onclick=()=>{i.done=true;ms[0]&&score(i,ms[0].o)>=70&&(ms[0].o.done=true);close();render();toast('Marked as returned. Thank you!')};
+}
+function showMatch(a,b,s){
+  $('#matchBox').innerHTML=`<h2>Possible match</h2><div class="score">${s}%</div><p style="text-align:center;margin:0;color:var(--mute)">Based on text, tags, time and photo</p>
+  <div class="pair"><div class="card">${cardHTML(a)}</div><div class="card">${cardHTML(b)}</div></div>
+  <div class="acts"><button class="btn ghost" data-close>Not mine</button><button class="btn" id="claim">This is it</button></div>`;
+  open('matchOv');$('#claim').onclick=()=>{a.done=b.done=true;close();render();toast('Match confirmed. Meet at the campus help desk.')};
+}
+
+/* ---------- ui helpers ---------- */
+function open(id){close();$('#'+id).classList.add('open')}
+function close(){$$('.ov').forEach(o=>o.classList.remove('open'))}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
+document.addEventListener('click',e=>{if(e.target.matches('[data-close]')||e.target.classList.contains('ov'))close()});
+document.addEventListener('keydown',e=>e.key==='Escape'&&close());
+function setKind(k){kind=k;$$('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
+$$('[data-k]').forEach(b=>b.onclick=()=>setKind(b.dataset.k));
+function openPost(k){setKind(k);$('#form').reset();imgData=imgSig=null;$('#drop').textContent='Click to upload a photo';
+  const d=new Date(Date.now()-new Date().getTimezoneOffset()*6e4);$('#when').value=d.toISOString().slice(0,16);open('postOv')}
+$('#open1').onclick=()=>openPost('lost');$('#open2').onclick=()=>openPost('lost');$('#open3').onclick=()=>openPost('found');
+$('#drop').onclick=()=>$('#file').click();$('#drop').onkeydown=e=>e.key==='Enter'&&$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{imgData=r.result;imgSig=await signature(imgData);$('#drop').innerHTML=`<img src="${imgData}" alt="Preview">`};r.readAsDataURL(f)};
+$$('.chip[data-t]').forEach(b=>b.onclick=()=>{filt=b.dataset.t;$$('.chip[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('#q').oninput=render;$('#fc').onchange=render;
+
+$('#form').addEventListener('submit',()=>{
+  if(!$('#title').value.trim()||!$('#when').value){toast('Add an item name and a date');return}
+  const it={id:nid++,kind,title:$('#title').value.trim(),desc:$('#desc').value.trim(),cat:$('#cat').value,loc:$('#loc').value,t:new Date($('#when').value).getTime(),img:imgData,sig:imgSig,done:false};
+  items.push(it);close();render();toast('Item posted ✓');
+  const ms=matchesFor(it);if(ms.length)setTimeout(()=>showMatch(it,ms[0].o,ms[0].s),700);
+});
+render();
+</script>
+</body>
+</html>
